@@ -117,6 +117,60 @@ function HookCounterFour() {
 
 ## 2. Conditionally run effects
 
+```
+function HookCounterOne() {
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState("");
 
+  useEffect(() => {
+    console.log("Updating document title");
+    document.title = `You clicked ${count} times`;
+  }, [count]);
 
+  return (
+    <div>
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      ></input>
+      <button onClick={() => setCount(count + 1)}>Click {count} times</button>
+    </div>
+  );
+}
+```
 
+In the example above, we pass [count] as the second argument. What does this mean? If the count is 5, and then our component re-renders with count still equal to 5, React will compare [5] from the previous render and [5] from the next render. Because all items in the array are the same (5 === 5), React would skip the effect. That’s our optimization.
+
+When we render with count updated to 6, React will compare the items in the [5] array from the previous render to items in the [6] array from the next render. This time, React will re-apply the effect because 5 !== 6. If there are multiple items in the array, React will re-run the effect even if just one of them is different.
+
+** Note: Make sure the array includes all values from the component scope (such as props and state) that change over time and that are used by the effect.**
+
+## 3. Run effects only once
+
+The second param is an array of variables that the component will check to make sure changed before re-rendering. You could put whatever bits of props and state you want in here to check against.
+Or, put nothing:
+
+```
+function HookMouse() {
+  const [x, setX] = useState(0);
+  const [y, setY] = useState(0);
+
+  const logMousePosition = (e) => {
+    // console.log("Mouse Event");
+    setX(e.clientX);
+    setY(e.clientY);
+  };
+
+  useEffect(() => {
+    // console.log("use Effect is called");
+    window.addEventListener("mousemove", logMousePosition);
+  }, []);
+
+  return (
+    <div>
+      Hooks X - {x} , Y - {y}
+    </div>
+  );
+}
+```
