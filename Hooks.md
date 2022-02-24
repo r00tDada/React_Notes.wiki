@@ -1,8 +1,122 @@
 1. Hooks are a new addition in React 16.8. They let you use state and other React features without writing a class.
 2. Hooks don’t work inside classes — they let you use React without classes.
 
-#### Rules for Hooks
-1. <b>Only call hooks at top level </b>
-2. <b>Don't call hooks inside loops,conditions or nested functions</b>
-3. <b>Only call hooks from React Functions</b>
-4. <b>Call them from within React Functional Components and not just any regular javascript functions</b>
+## Note :
+
+1. setState actions are asynchronous and are batched for performance gains. This is explained in the documentation of setState.
+setState() does not immediately mutate this.state but creates a pending state transition. Accessing this.state after calling this method can potentially return the existing value. There is no guarantee of synchronous operation of calls to setState and calls may be batched for performance gains.
+
+2. Why would they make setState async as JS is a single threaded language  and this setState is not a WebAPI or server call?
+This is because setState alters the state and causes rerendering. This can be an expensive operation and making it synchronous might leave the browser unresponsive.
+Thus the setState calls are asynchronous as well as batched for better UI experience and performance.
+
+### Rules for Hooks
+
+1. **Only call hooks at top level**
+2. **Don't call hooks inside loops,conditions or nested functions**
+3. **Only call hooks from React Functions**
+4. **Call them from within React Functional Components and not just any regular javascript functions**
+
+# useState
+## 3. use State with previous state
+
+```
+    const [count,setState] = useState(0)
+    setState(prevCount => prevCount+1
+```
+
+## 4. use State with object
+
+1. State variable can be anything : string, number, bolean, array, object.
+2. However, unlike this.setState in a class, **updating a state variable always replaces it instead of merging it.**
+
+```
+function HookCounterThree() {
+  const [name, setName] = useState({ firstname: "", lastname: "" });
+  return (
+    <form>
+      <input
+        type="text"
+        value={name.firstname}
+        onChange={(e) => setName({ ...name, firstname: e.target.value })}
+      ></input>
+      <input
+        type="text"
+        value={name.lastname}
+        onChange={(e) => setName({ ...name, lastname: e.target.value })}
+      ></input>
+      <h2>First Name : {name.firstname} </h2>
+      <h2>Last Name : {name.lastname} </h2>
+      <h2>{JSON.stringify(name)}</h2>
+    </form>
+  );
+}
+```
+
+## 5. use State with an array
+
+```
+function HookCounterFour() {
+  const [items, setItems] = useState([]);
+
+  const addItem = () => {
+    setItems([
+      ...items,
+      {
+        id: items.length,
+        value: Math.floor(Math.random() * 10) + 1,
+      },
+    ]);
+  };
+
+  return (
+    <div>
+      <button onClick={addItem}>Add a number</button>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>{item.value}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+### Notes :
+1. The useState hook lets you add state to functional components.
+2. In classes, the state is always an object.
+3. With the useState hook, the state doesn't have to be an object.
+4. The useState hook returns an array with 2 elements.
+5. The first element is the current value of the state, and the second element is a state setter function.
+6. When dealing with objects or arrays, always make sure to spread your state variable and then call the setter function.
+
+# useEffect
+
+1 The Effect Hook lets you perform **side effect** in **functional components**.
+
+2. It is the close replacement for componentDidMount, componentDidUpdate and componentWillUnmount.
+
+## 1. useEffect after render
+
+1. When we specify useEffect we are basically requesting react to execute the function that we pass in the useEffect function as an argument, everytime the component renders. 
+2. **useeffect is used inside the component as by doing this we can easily access the components state and props without having to write any additional code.**
+```
+  function HookCounterOne() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = `You clicked ${count} times`;
+  });
+
+  return (
+    <div>
+      <button onClick={() => setCount(count + 1)}>Click {count} times</button>
+    </div>
+  );
+}
+```
+
+## 2. Conditionally run effects
+
+
+
+
