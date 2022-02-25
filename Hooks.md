@@ -174,3 +174,91 @@ function HookMouse() {
   );
 }
 ```
+
+## 4. useEffect with cleanup
+
+1. The useEffect cleanup is a function in the useEffect Hook that allows us to tidy up our code before our component unmounts. When our code runs and reruns for every render, useEffect also cleans up after itself using the cleanup function.
+
+2. The useEffect Hook is built in a way that we can return a function inside it and this return function is where the cleanup happens. The cleanup function prevents memory leaks and removes some unnecessary and unwanted behaviors.
+
+**Note that you don’t update the state inside the return function either.**
+
+```
+useEffect(() => {
+  effect
+  return () => {
+      cleanup
+  }
+}, [input])
+```
+
+## 5. useEffect with incorrect dependency
+
+```
+function IntervalHookCounter() {
+  const [count, setCount] = useState(0);
+
+  const tick = () => {
+    setCount(count + 1);
+  };
+  useEffect(() => {
+    const interval = setInterval(tick, 1000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [count]); 
+  return (
+    <div>
+      <h1>Hook : {count}</h1>
+    </div>
+  );
+}
+
+```
+
+## 6. Fetching data with useEffect
+
+```
+function DataFetching() {
+  const [post, setPost] = useState({});
+  const [id, setId] = useState(1);
+  const [idFromButtonClick, setIdFromButtonClick] = useState(1);
+  useEffect(() => {
+    axios
+      .get(`https://jsonplaceholder.typicode.com/posts/${idFromButtonClick}`)
+      .then((res) => {
+        console.log(res);
+        setPost(res.data);
+      })
+      .catch((err) => console.log(err));
+  }, [idFromButtonClick]);
+
+  const handleClick = () => {
+    setIdFromButtonClick(id);
+  };
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={id}
+        onChange={(e) => setId(e.target.value)}
+      ></input>
+      <button type="button" onClick={handleClick}>
+        Fetch Post
+      </button>
+      {/* <ul>
+        {posts.map((post) => (
+          <li key={post.id}>{post.title}</li>
+        ))}
+      </ul> */}
+      <div>{post.title}</div>
+    </div>
+  );
+}
+
+```
+1. Post is not included in the array in the useEffect for the dependency so that the data is fetched only once.
+
+# useContext
+
