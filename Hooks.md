@@ -262,3 +262,274 @@ function DataFetching() {
 
 # useContext
 
+1. Context provide a way to pass data through the component tree without having to pass props down manually at every level.
+```
+import React, { useContext } from "react";
+import ComponentF from "./ComponentF";
+import { UserContext, ChannelContext } from "../App";
+
+function ComponentE() {
+  const user = useContext(UserContext);
+  const channel = useContext(ChannelContext);
+  return (
+    <div>
+      {user} - {channel}
+      {/* <ComponentF /> */}
+    </div>
+  );
+}
+
+export default ComponentE;
+
+```
+
+# useReducer
+
+1. useReducer is a hook which is used for state management.
+2. **It is an alternative to useState**
+3. Differences : useState is built using useReducer.
+#### reduce vs useReducer
+| reduce | useReducer |
+| ----------- | ----------- |
+| 1. reduce in Javascript | 1. useReducer in React |
+| 2. array.reduce(reducer,initialValue) | 2. useReducer(reduce,initialState) |
+| 3. singleValue = reducer(accumulator,itemValue) | 3. newState = reducer(currentState, action) |
+| 4. reduce methods return the single value | 4. useReducer returns the pair of values. [newState,dispatch] |
+
+1. Simple state and action.
+```
+import React, { useReducer } from "react";
+
+const initialState = 0;
+const reducer = (state, action) => {
+  switch (action) {
+    case "increment":
+      return state + 1;
+    case "decrement":
+      return state - 1;
+    case "reset":
+      return initialState;
+    default:
+      return state;
+  }
+};
+
+function CounterOne() {
+  const [count, dispatch] = useReducer(reducer, initialState);
+
+  return (
+    <div>
+      <div>Count - {count}</div>
+      <button onClick={() => dispatch("increment")}>Increment</button>
+      <button onClick={() => dispatch("decrement")}>Decrement</button>
+      <button onClick={() => dispatch("reset")}>Reset</button>
+    </div>
+  );
+}
+
+export default CounterOne;
+```
+
+2. Complex state and action.
+
+```
+import React, { useReducer } from "react";
+
+const initialState = {
+  firstCounter: 0,
+  secondCounter: 10,
+};
+const reducer = (state, action) => {
+  switch (action.type) {
+    case "increment":
+      return { ...state, firstCounter: state.firstCounter + action.value };
+    case "decrement":
+      return { ...state, firstCounter: state.firstCounter - action.value };
+    case "increment2":
+      return { ...state, secondCounter: state.secondCounter + action.value };
+    case "decrement2":
+      return { ...state, secondCounter: state.secondCounter - action.value };
+    case "reset":
+      return initialState;
+    default:
+      return state;
+  }
+};
+
+function CounterTwo() {
+  const [count, dispatch] = useReducer(reducer, initialState);
+
+  return (
+    <div>
+      <div>First Count - {count.firstCounter}</div>
+      <div>Second Count - {count.secondCounter}</div>
+      <button onClick={() => dispatch({ type: "increment", value: 1 })}>
+        Increment
+      </button>
+      <button onClick={() => dispatch({ type: "decrement", value: 1 })}>
+        Decrement
+      </button>
+      <button onClick={() => dispatch({ type: "increment", value: 5 })}>
+        Increment 5
+      </button>
+      <button onClick={() => dispatch({ type: "decrement", value: 5 })}>
+        Decrement 5
+      </button>
+      <button onClick={() => dispatch({ type: "increment2", value: 3 })}>
+        Increment Counter 2
+      </button>
+      <button onClick={() => dispatch({ type: "decrement2", value: 2 })}>
+        Decrement Counter 2
+      </button>
+      <button onClick={() => dispatch({ type: "reset" })}>Reset</button>
+    </div>
+  );
+}
+
+export default CounterTwo;
+
+```
+
+3. Multiple useReducers
+   
+```
+import React, { useReducer } from "react";
+
+const initialState = 0;
+const reducer = (state, action) => {
+  switch (action) {
+    case "increment":
+      return state + 1;
+    case "decrement":
+      return state - 1;
+    case "reset":
+      return initialState;
+    default:
+      return state;
+  }
+};
+
+function CounterThree() {
+  const [count, dispatch] = useReducer(reducer, initialState);
+  const [countTwo, dispatchTwo] = useReducer(reducer, initialState);
+
+  return (
+    <div>
+      <div>Count - {count}</div>
+      <button onClick={() => dispatch("increment")}>Increment</button>
+      <button onClick={() => dispatch("decrement")}>Decrement</button>
+      <button onClick={() => dispatch("reset")}>Reset</button>
+      <div>Count2 - {countTwo}</div>
+      <button onClick={() => dispatchTwo("increment")}>Increment</button>
+      <button onClick={() => dispatchTwo("decrement")}>Decrement</button>
+      <button onClick={() => dispatchTwo("reset")}>Reset</button>
+    </div>
+  );
+}
+
+export default CounterThree;
+
+```
+# useReducer with useContext 
+
+1. useReducer - Local State Management.
+2. Share state between components - Global State Management.
+
+# Fetching data with useReducer
+
+```
+import React, { useReducer, useEffect } from "react";
+import axios from "axios";
+
+const inttialState = {
+  loading: true,
+  error: "",
+  post: {},
+};
+
+const reducer = (state, action) => {
+  switch (action.type) {
+    case "FETCH_SUCCESS":
+      return {
+        loading: false,
+        error: "",
+        post: action.payload,
+      };
+    case "FETCH_ERROR":
+      return {
+        loading: false,
+        post: {},
+        error: "something went wrong",
+      };
+    default:
+      return state;
+  }
+};
+
+function DataFetchingTwo() {
+  const [state, dispatch] = useReducer(reducer, inttialState);
+
+  useEffect(() => {
+    axios
+      .get("https://jsonplaceholder.typicode.com/posts/1")
+      .then((response) => {
+        dispatch({ type: "FETCH_SUCCESS", payload: response.data });
+      })
+      .catch((error) => {
+        dispatch({ type: "FETCH_ERROR" });
+      });
+  }, []);
+
+  return (
+    <div>
+      {state.loading ? "loading" : state.post.title}
+      {state.error ? state.error : null}
+    </div>
+  );
+}
+
+export default DataFetchingTwo;
+```
+
+## useReducer vs useState
+
+|  Scenario   |    use State    |   use Reducer   |
+|------------ | --------------- | --------------- |
+| 1. Type of State | Number, String, Boolean |  Object or Array |
+| 2. Number of State Transitions |  One or Two  | Too many |
+| 3. Related State Transitions? | No | Yes |
+| 4. Business Logic | No business Logic | Complex business logic | 
+| 5. Local Vs Global | Local  | Global | 
+
+# useCallback Hook
+
+1. useCallback is the hook that will return a memoized version of the callback function that only changes if one of the dependencies has changed.
+2. **It is useful when passing callbacks to optimized child components that rely on reference equality to prevent unnecessary renders.**
+
+# useMemo Hook
+
+1. The useMemo is a hook used in the functional component of react that returns a memoized value. 
+2. The useMemo hook is used to improve performance in our React application.
+3. const memoizedValue = useMemo(functionThatReturnsValue, arrayDepencies).
+4. prevent re-rendering on dependencies which are not dependent.
+
+**cached function - useCallback**
+
+**cached result of the invoked function - useMemo**
+
+
+# useRef Hook
+
+1. The useRef Hook is a function that returns a mutable ref object whose .current property is initialized with the passed argument (initialValue). The returned object will persist for the full lifetime of the component.
+2. const refContainer = useRef(initialValue);
+3. There are two main uses of useRef that are explained in the following sections: 
+  
+**i) Accessing the DOM nodes or React elements.**
+
+**ii) keeping a mutable variable.**
+
+# Custom Hook
+
+1. A custom hook is basically a Javascript function whose name starts with "use".
+2. A custom hook can also called other hook if required.
+3. Why ? To share logic - Alternative to HOC and render Props.
